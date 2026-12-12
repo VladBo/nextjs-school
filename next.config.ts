@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next';
 
-const assetBaseUrl = process.env.ASSET_BASE_URL;
+const assetBaseUrl = process.env.ASSET_BASE_URL?.replace(/\/+$/, '');
+const strapiUrl = (
+  process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337'
+).replace(/\/+$/, '');
 const assetImagePattern = assetBaseUrl
   ? (() => {
       const assetUrl = new URL(assetBaseUrl);
@@ -34,10 +37,18 @@ const nextConfig: NextConfig = {
     ],
     unoptimized: false,
   },
+  async redirects() {
+    return [
+      {
+        source: '/uploads/:path+',
+        destination: assetBaseUrl
+          ? `${assetBaseUrl}/media/:path+`
+          : `${strapiUrl}/uploads/:path+`,
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
-    const strapiUrl =
-      process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337';
-
     return [
       // H5P core JS/CSS assets
       {
